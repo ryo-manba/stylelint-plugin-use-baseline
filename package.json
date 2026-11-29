@@ -67,6 +67,6 @@
     "prettier": "^3.5.3",
     "rollup": "^4.43.0",
     "stylelint": "^18.0.0",
-    "web-features": "^3.47.0"
+    "web-features": "^3.48.0"
   }
 }
