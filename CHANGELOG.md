@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.1](https://github.com/ryo-manba/stylelint-plugin-use-baseline/compare/v1.5.0...v1.5.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* update baseline data ([#203](https://github.com/ryo-manba/stylelint-plugin-use-baseline/issues/203)) ([d5ad19c](https://github.com/ryo-manba/stylelint-plugin-use-baseline/commit/d5ad19c4df4acfe57de5040a76d053c60257b8eb))
+
 ## [1.5.0](https://github.com/ryo-manba/stylelint-plugin-use-baseline/compare/v1.4.9...v1.5.0) (2026-11-24)
 
 
