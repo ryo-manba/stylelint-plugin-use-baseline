@@ -244,6 +244,10 @@ function extractCSSFeatures(features) {
     if ((match = cssTypePattern.exec(key)) !== null) {
       const { namespace, type } = match.groups;
 
+      // css.types.color describes the <color> type. Only css.types.color.color
+      // describes the color() function.
+      if (key === "css.types.color") continue;
+
       if (!(`${type}()` in mdnData.css.functions)) {
         continue;
       }
