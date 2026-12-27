@@ -412,6 +412,9 @@ testRule({
   config: [true, { available: 2021 }],
 
   accept: [
+    { code: "a { color: inherit; display: revert; }" },
+    { code: "@supports (color: REVERT-LAYER) { a { color: revert-layer; } }" },
+    { code: "a { background: url(revert-layer); }" },
     { code: "a { height: 100vh; }" },
     { code: "@supports (height: 100svh) { a { height: 100svh; } }" },
     {
@@ -437,6 +440,22 @@ testRule({
   ],
 
   reject: [
+    {
+      code: "a { color: revert-layer; }",
+      message: messages.notBaselinePropertyValue("color", "revert-layer", 2021),
+      line: 1,
+      column: 12,
+      endLine: 1,
+      endColumn: 24,
+    },
+    {
+      code: "@supports (display: inherit) { a { display: inherit; } }",
+      message: messages.unnecessarySupports("(display: inherit)", 2021),
+      line: 1,
+      column: 11,
+      endLine: 1,
+      endColumn: 29,
+    },
     {
       code: ".foo { backdrop-filter: blur(10px); }",
       message: messages.notBaselineProperty("backdrop-filter", 2021),
@@ -469,7 +488,10 @@ testRule({
   ruleName,
   config: [true, { available: 2022 }],
 
-  accept: [{ code: ".foo { text-align-last: center; }" }],
+  accept: [
+    { code: ".foo { text-align-last: center; }" },
+    { code: "a { color: revert-layer; }" },
+  ],
 
   reject: [
     {
