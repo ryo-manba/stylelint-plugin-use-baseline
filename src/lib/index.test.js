@@ -109,6 +109,14 @@ testRule({
 
   reject: [
     {
+      code: 'a { background: image("foo.png", red); }',
+      message: messages.notBaselineFunction("image", "widely"),
+      line: 1,
+      column: 17,
+      endLine: 1,
+      endColumn: 22,
+    },
+    {
       code: "a { accent-color: red; backdrop-filter: auto }",
       warnings: [
         {
