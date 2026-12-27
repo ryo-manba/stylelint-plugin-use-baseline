@@ -465,6 +465,14 @@ testRule({
 
   reject: [
     {
+      code: "a { background: color(display-p3 1 0 0); }",
+      message: messages.notBaselineFunction("color", 2022),
+      line: 1,
+      column: 17,
+      endLine: 1,
+      endColumn: 22,
+    },
+    {
       code: stripIndent`label {
         & input {
           border: red 2px dashed;
@@ -477,6 +485,14 @@ testRule({
       endColumn: 10,
     },
   ],
+});
+
+testRule({
+  plugins: [plugin],
+  ruleName,
+  config: [true, { available: 2023 }],
+
+  accept: [{ code: "a { background: color(display-p3 1 0 0); }" }],
 });
 
 testRule({
