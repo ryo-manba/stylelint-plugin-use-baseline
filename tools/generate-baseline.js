@@ -164,12 +164,15 @@ function extractCSSFeatures(features) {
   const cssAtRulePattern = /^css\.at-rules\.(?<atRule>[a-zA-Z$\d-]+)$/u;
   const cssMediaConditionPattern =
     /^css\.at-rules\.media\.(?<condition>[a-zA-Z$\d-]+)$/u;
+  const cssGlobalKeywordPattern =
+    /^css\.types\.global_keywords\.(?<keyword>[a-zA-Z\d-]+)$/u;
   const cssTypePattern =
     /^css\.types\.(?:(?<group>[a-zA-Z\d-]+)\.)?(?<type>[a-zA-Z\d-]+)$/u;
   const cssUnitPattern = /^css\.types\.length\.(?<unit>[\w-]+)$/u;
   const cssSelectorPattern = /^css\.selectors\.(?<selector>[a-zA-Z$\d-]+)$/u;
 
   const properties = {};
+  const globalKeywords = {};
   const propertyValues = {};
   const atRules = {};
   const mediaConditions = {};
@@ -260,6 +263,11 @@ function extractCSSFeatures(features) {
       continue;
     }
 
+    if ((match = cssGlobalKeywordPattern.exec(key)) !== null) {
+      globalKeywords[match.groups.keyword] = mapFeatureStatus(status);
+      continue;
+    }
+
     // functions
     if ((match = cssTypePattern.exec(key)) !== null) {
       const { group, type } = match.groups;
@@ -295,6 +303,7 @@ function extractCSSFeatures(features) {
 
   return {
     properties,
+    globalKeywords,
     propertyValues,
     atRules,
     mediaConditions,
@@ -338,6 +347,7 @@ export const mediaConditions = new Map(${JSON.stringify(Object.entries(cssFeatur
 export const functions = new Map(${JSON.stringify(Object.entries(cssFeatures.functions), null, "\t")});
 export const units = new Map(${JSON.stringify(Object.entries(cssFeatures.units), null, "\t")});
 export const selectors = new Map(${JSON.stringify(Object.entries(cssFeatures.selectors), null, "\t")});
+export const globalKeywords = new Map(${JSON.stringify(Object.entries(cssFeatures.globalKeywords), null, "\t")});
 export const propertyValues = new Map([${Object.entries(
   cssFeatures.propertyValues,
 ).map(
