@@ -120,6 +120,20 @@ function flattenCompatFeatures([featureId, entry]) {
 }
 
 /**
+ * Rank compatibility keys that share a function name.
+ * @param {string | undefined} namespace The parent path, including its trailing dot.
+ * @param {string} type The function name.
+ * @returns {number} Higher values indicate a more specific match.
+ */
+function getFunctionPriority(namespace, type) {
+  // A type can contain its namesake function (e.g. color.color).
+  if (namespace === `${type}.`) return 2;
+
+  // Prefer a standalone function (round) over a nested keyword (polygon.round).
+  return namespace ? 0 : 1;
+}
+
+/**
  * Extracts CSS features from the raw data.
  * @param {Object} features The CSS features to extract.
  * @returns {Object} The extracted CSS features.
@@ -154,7 +168,7 @@ function extractCSSFeatures(features) {
   const atRules = {};
   const mediaConditions = {};
   const functions = {};
-  const directFunctions = new Set();
+  const functionPriorities = new Map();
   const units = {};
   const selectors = {};
 
@@ -244,22 +258,15 @@ function extractCSSFeatures(features) {
     if ((match = cssTypePattern.exec(key)) !== null) {
       const { namespace, type } = match.groups;
 
-      // css.types.color describes the <color> type. Only css.types.color.color
-      // describes the color() function.
-      if (key === "css.types.color") continue;
-
       if (!(`${type}()` in mdnData.css.functions)) {
         continue;
       }
 
-      // Nested keys can share a name with a function, such as polygon.round.
-      // Prefer the direct compatibility entry regardless of iteration order.
-      if (namespace) {
-        if (directFunctions.has(type)) continue;
-      } else {
-        directFunctions.add(type);
-      }
+      const priority = getFunctionPriority(namespace, type);
 
+      if (priority < (functionPriorities.get(type) ?? 0)) continue;
+
+      functionPriorities.set(type, priority);
       functions[type] = mapFeatureStatus(status);
       continue;
     }
