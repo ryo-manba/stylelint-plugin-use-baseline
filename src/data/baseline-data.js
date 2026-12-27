@@ -681,12 +681,11 @@ export const functions = new Map([
   ["alpha", "5:2026"],
   ["anchor", "5:2026"],
   ["anchor-size", "5:2026"],
-  ["color", "10:2023"],
-  ["image", "10:2015"],
   ["attr", "10:2015"],
   ["calc", "10:2015"],
   ["calc-size", "0:"],
   ["rect", "10:2024"],
+  ["color", "10:2023"],
   ["color-mix", "10:2023"],
   ["conic-gradient", "10:2020"],
   ["repeating-conic-gradient", "10:2020"],
@@ -769,6 +768,7 @@ export const functions = new Map([
   ["cos", "10:2023"],
   ["sin", "10:2023"],
   ["tan", "10:2023"],
+  ["image", "0:"],
 ]);
 export const units = new Map([
   ["cap", "10:2023"],
