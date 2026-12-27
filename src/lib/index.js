@@ -7,6 +7,7 @@ import {
   BASELINE_LOW,
   atRules,
   functions,
+  globalKeywords,
   mediaConditions,
   properties,
   propertyValues,
@@ -582,7 +583,7 @@ const ruleFunction = (primary, secondaryOptions) => {
               // Store supported properties and values for this @supports rule
               declaration.value.children.forEach((child) => {
                 if (child.type === "Identifier") {
-                  supportedProperty.addIdentifier(child.name);
+                  supportedProperty.addIdentifier(child.name.toLowerCase());
 
                   if (isSupportsNecessary) return;
 
@@ -590,6 +591,15 @@ const ruleFunction = (primary, secondaryOptions) => {
 
                   // named colors are always valid
                   if (namedColors.has(value)) return;
+
+                  const keywordStatus = globalKeywords.get(value.toLowerCase());
+
+                  if (keywordStatus !== undefined) {
+                    isSupportsNecessary =
+                      !baselineAvailability.isSupported(keywordStatus);
+
+                    return;
+                  }
 
                   // Check if this value requires @supports
                   if (propertyValues.has(property)) {
@@ -820,6 +830,9 @@ const ruleFunction = (primary, secondaryOptions) => {
           }
         } else if (node.type === "function") {
           checkPropertyValueFunction(decl, node.value);
+
+          // Unquoted URL paths are parsed as words, not CSS keywords.
+          if (node.value.toLowerCase() === "url") return false;
         }
       });
     }
@@ -864,20 +877,20 @@ const ruleFunction = (primary, secondaryOptions) => {
      * @returns {void}
      */
     function checkPropertyValueIdentifier(decl, property, value) {
-      if (supportsRules.hasPropertyIdentifier(property, value)) return;
+      const identifier = value.toLowerCase();
+
+      if (supportsRules.hasPropertyIdentifier(property, identifier)) return;
 
       if (shouldIgnorePropertyValue(secondaryOptions, property, value)) return;
 
       // named colors are always valid
       if (namedColors.has(value)) return;
 
-      if (!propertyValues.has(property)) return;
+      const featureStatus =
+        globalKeywords.get(identifier) ??
+        propertyValues.get(property)?.get(value);
 
-      const possiblePropertyValues = propertyValues.get(property);
-
-      if (!possiblePropertyValues.has(value)) return;
-
-      const featureStatus = possiblePropertyValues.get(value);
+      if (featureStatus === undefined) return;
 
       if (!baselineAvailability.isSupported(featureStatus)) {
         report({
