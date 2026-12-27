@@ -681,7 +681,7 @@ export const functions = new Map([
   ["alpha", "5:2026"],
   ["anchor", "5:2026"],
   ["anchor-size", "5:2026"],
-  ["color", "10:2015"],
+  ["color", "10:2023"],
   ["image", "10:2015"],
   ["attr", "10:2015"],
   ["calc", "10:2015"],
