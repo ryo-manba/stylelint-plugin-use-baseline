@@ -119,18 +119,24 @@ function flattenCompatFeatures([featureId, entry]) {
   );
 }
 
-/**
- * Rank compatibility keys that share a function name.
- * @param {string | undefined} namespace The parent path, including its trailing dot.
- * @param {string} type The function name.
- * @returns {number} Higher values indicate a more specific match.
- */
-function getFunctionPriority(namespace, type) {
-  // A type can contain its namesake function (e.g. color.color).
-  if (namespace === `${type}.`) return 2;
+// Bare keys for these names describe CSS data types, not functions.
+const UNGROUPED_NON_FUNCTION_TYPES = new Set([
+  "color",
+  "image",
+  "shape",
+  "string",
+]);
 
-  // Prefer a standalone function (round) over a nested keyword (polygon.round).
-  return namespace ? 0 : 1;
+/**
+ * Check whether a CSS type key represents a known function.
+ * @param {string | undefined} group The optional parent type.
+ * @param {string} type The function name.
+ * @returns {boolean} Whether the key represents a function.
+ */
+function isCompatTypeAFunction(group, type) {
+  if (!group && UNGROUPED_NON_FUNCTION_TYPES.has(type)) return false;
+
+  return `${type}()` in mdnData.css.functions;
 }
 
 /**
@@ -159,7 +165,7 @@ function extractCSSFeatures(features) {
   const cssMediaConditionPattern =
     /^css\.at-rules\.media\.(?<condition>[a-zA-Z$\d-]+)$/u;
   const cssTypePattern =
-    /^css\.types\.(?<namespace>.*?\.)?(?<type>[a-zA-Z\d-]+)$/u;
+    /^css\.types\.(?:(?<group>[a-zA-Z\d-]+)\.)?(?<type>[a-zA-Z\d-]+)$/u;
   const cssUnitPattern = /^css\.types\.length\.(?<unit>[\w-]+)$/u;
   const cssSelectorPattern = /^css\.selectors\.(?<selector>[a-zA-Z$\d-]+)$/u;
 
@@ -168,7 +174,7 @@ function extractCSSFeatures(features) {
   const atRules = {};
   const mediaConditions = {};
   const functions = {};
-  const functionPriorities = new Map();
+  const functionsFromBareKeys = new Set();
   const units = {};
   const selectors = {};
 
@@ -256,17 +262,14 @@ function extractCSSFeatures(features) {
 
     // functions
     if ((match = cssTypePattern.exec(key)) !== null) {
-      const { namespace, type } = match.groups;
+      const { group, type } = match.groups;
 
-      if (!(`${type}()` in mdnData.css.functions)) {
-        continue;
-      }
+      if (!isCompatTypeAFunction(group, type)) continue;
 
-      const priority = getFunctionPriority(namespace, type);
+      // A standalone function takes precedence over a nested keyword.
+      if (functionsFromBareKeys.has(type)) continue;
+      if (!group) functionsFromBareKeys.add(type);
 
-      if (priority < (functionPriorities.get(type) ?? 0)) continue;
-
-      functionPriorities.set(type, priority);
       functions[type] = mapFeatureStatus(status);
       continue;
     }
@@ -275,6 +278,17 @@ function extractCSSFeatures(features) {
     if ((match = cssSelectorPattern.exec(key)) !== null) {
       selectors[match.groups.selector] = mapFeatureStatus(status);
       continue;
+    }
+  }
+
+  // Features like image() have a name and status but no compatibility keys.
+  for (const feature of Object.values(webFeatures)) {
+    if (feature.compat_features?.length || !feature.status) continue;
+
+    const { name, status } = feature;
+
+    if (name.endsWith("()") && name in mdnData.css.functions) {
+      functions[name.slice(0, -2)] ??= mapFeatureStatus(status);
     }
   }
 
