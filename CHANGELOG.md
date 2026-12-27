@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.6.0](https://github.com/ryo-manba/stylelint-plugin-use-baseline/compare/v1.5.0...v1.6.0) (2026-12-27)
+
+
+### Features
+
+* check baseline availability of CSS-wide keywords ([#209](https://github.com/ryo-manba/stylelint-plugin-use-baseline/issues/209)) ([1bb8a53](https://github.com/ryo-manba/stylelint-plugin-use-baseline/commit/1bb8a53580b835b24800b54287abfdda9daf8688))
+
+
+### Bug Fixes
+
+* distinguish color() and image() from CSS data types ([#207](https://github.com/ryo-manba/stylelint-plugin-use-baseline/issues/207)) ([dfe0a35](https://github.com/ryo-manba/stylelint-plugin-use-baseline/commit/dfe0a35b916c6d08280b5b69dbdfaea894d14c01))
+* update baseline data ([#203](https://github.com/ryo-manba/stylelint-plugin-use-baseline/issues/203)) ([d5ad19c](https://github.com/ryo-manba/stylelint-plugin-use-baseline/commit/d5ad19c4df4acfe57de5040a76d053c60257b8eb))
+* update baseline data ([#208](https://github.com/ryo-manba/stylelint-plugin-use-baseline/issues/208)) ([7cd6af6](https://github.com/ryo-manba/stylelint-plugin-use-baseline/commit/7cd6af6eb549506df4292f0883b75fc0904f7045))
+
 ## [1.5.0](https://github.com/ryo-manba/stylelint-plugin-use-baseline/compare/v1.4.9...v1.5.0) (2026-11-24)
 
 
