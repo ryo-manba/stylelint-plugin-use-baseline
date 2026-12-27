@@ -268,6 +268,7 @@ function extractCSSFeatures(features) {
 
       // A standalone function takes precedence over a nested keyword.
       if (functionsFromBareKeys.has(type)) continue;
+
       if (!group) functionsFromBareKeys.add(type);
 
       functions[type] = mapFeatureStatus(status);
